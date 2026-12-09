@@ -75,8 +75,9 @@ OPTIONS
 --address::
 	Device physical address (DPA) to use for poison injection. Address can
 	be specified in hex or decimal. Required for poison injection.
-	The address must be a complete, non-negative integer that fits in
-	64 bits. Invalid addresses are rejected before accessing the device.
+	Empty or malformed addresses, including trailing characters, are rejected
+	before device lookup. Overflow is rejected; device DPA bounds and
+	alignment are checked by the kernel.
 
 --debug::
 	Enable debug output

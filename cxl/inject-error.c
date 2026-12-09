@@ -7,7 +7,7 @@
 #include <stdlib.h>
 #include <unistd.h>
 #include <errno.h>
-#include <ctype.h>
+#include <limits.h>
 
 static bool debug;
 
@@ -189,15 +189,13 @@ static int poison_action(struct cxl_ctx *ctx, const char *filter,
 {
 	struct cxl_memdev *memdev;
 	unsigned long long addr;
-	const char *start = addr_str;
 	char *end;
 	int rc;
 
-	while (isspace((unsigned char)*start))
-		start++;
 	errno = 0;
-	addr = strtoull(start, &end, 0);
-	if (*start == '-' || errno || end == start || *end) {
+	addr = strtoull(addr_str, &end, 0);
+	if (end == addr_str || *end ||
+	    (addr == ULLONG_MAX && errno == ERANGE)) {
 		log_err(&iel, "invalid address: %s\n", addr_str);
 		return -EINVAL;
 	}
